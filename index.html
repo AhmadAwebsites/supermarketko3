@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوبر ماركت كوخ المدينة</title>
+    <style>
+        :root {
+            /* Fresh Green and White Theme */
+            --primary: #4CAF50; /* Fresh vibrant green for buttons and accents */
+            --secondary: #1B5E20; /* Deep forest green for headers and contrast */
+            --bg-color: #f5f9f6; /* Very subtle light green/white for the background */
+            --white: #ffffff;
+            --dark: #333333;
+            --gray: #888888;
+            --light-gray: #e0e0e0;
+            --danger: #e74c3c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--dark);
+            padding-bottom: 80px; 
+            transition: all 0.3s ease;
+        }
+
+        /* Header & Search */
+        header {
+            background-color: var(--secondary);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            color: var(--white);
+            margin: 0;
+        }
+
+        .lang-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+
+        .lang-btn:active {
+            transform: scale(0.95);
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Category Navigation */
+        .categories-wrapper {
+            background: var(--white);
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        .category-filters {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 0 15px;
+            scrollbar-width: none;
+        }
+        
+        .category-filters::-webkit-scrollbar { display: none; }
+
+        .cat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.2s;
+        }
+
+        .cat-item.active {
+            opacity: 1;
+        }
+
+        .cat-icon {
+            background: var(--bg-color);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            border: 2px solid transparent;
+        }
+
+        .cat-item.active .cat-icon {
+            border-color: var(--primary);
+            background: #e8f5e9; /* Light green tint */
+        }
+
+        .cat-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--secondary);
+            text-align: center;
+        }
+
+        /* Main Content Container */
+        .container {
+            padding: 0 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin: 20px 0 15px 0;
+            font-weight: bold;
+        }
+
+        /* Product Grids */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .deals-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .deals-scroll::-webkit-scrollbar { display: none; }
+        
+        .deals-scroll .product-card {
+            min-width: 150px;
+            flex-shrink: 0;
+            border: 1px solid #c8e6c9; /* Light green border for deals */
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: 10px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        /* Adjust badge position based on direction */
+        body[dir="rtl"] .badge { right: 10px; }
+        body[dir="ltr"] .badge { left: 10px; }
+
+        .product-icon-large {
+            font-size: 3.5rem;
+            text-align: center;
+            margin: 10px 0 15px 0;
+        }
+
+        .product-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .product-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            color: var(--dark);
+        }
+
+        .price-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .current-price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .old-price {
+            color: var(--gray);
+            text-decoration: line-through;
+            font-size: 0.85rem;
+        }
+
+        .btn-add {
+            background: var(--white);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        
+        .btn-add:active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Sticky Cart */
+        .sticky-cart {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--white);
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .cart-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-total {
+            color: var(--secondary);
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .cart-items {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .btn-checkout {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(76, 175, 80, 0.3); /* Green shadow */
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(27, 94, 32, 0.6); /* Dark green overlay */
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal {
+            background: var(--white); width: 95%; max-width: 450px;
+            border-radius: 15px; padding: 25px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 2px solid var(--bg-color); padding-bottom: 15px;
+        }
+        .modal-header h2 { color: var(--secondary); margin: 0; }
+        .close-btn { background: none; border: none; font-size: 1.8rem; color: var(--gray); cursor: pointer; line-height: 1;}
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--secondary); font-size: 0.9rem;}
+        .form-group input { width: 100%; padding: 12px; border: 1px solid var(--light-gray); border-radius: 8px; font-size: 1rem; outline: none;}
+        .form-group input:focus { border-color: var(--primary); }
+        .radio-group { display: flex; gap: 20px; margin-top: 5px; }
+        .radio-group label { display: flex; align-items: center; gap: 5px; font-weight: normal; cursor: pointer;}
+        
+        .receipt { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px dashed #ccc; }
+        .receipt-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .receipt-total { font-weight: bold; font-size: 1.1rem; color: var(--secondary); border-top: 1px solid #ddd; padding-top: 10px; margin-top: 5px; }
+        #cart-items-list { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+
+        .btn-whatsapp {
+            background-color: #25D366; color: white; border: none; width: 100%;
+            padding: 15px; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer;
+        }
+
+        .no-results { text-align: center; padding: 40px 20px; color: var(--gray); width: 100%; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1 id="brand-title">سوبر ماركت كوخ المدينة 🛒</h1>
+            <button class="lang-btn" onclick="toggleLang()">English</button>
+        </div>
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-bar" placeholder="عن ماذا تبحث اليوم؟" onkeyup="filterProducts()">
+        </div>
+    </header>
+
+    <div class="categories-wrapper">
+        <div class="category-filters" id="category-container">
+            </div>
+    </div>
+
+    <div class="container" id="main-content">
+        </div>
+
+    <div class="sticky-cart">
+        <div class="cart-info">
+            <span class="cart-total" id="cart-total-display">0.00 JOD</span>
+            <span class="cart-items" id="cart-count-display">0 عناصر في السلة</span>
+        </div>
+        <button class="btn-checkout" id="btn-checkout-text" onclick="openModal()">الدفع</button>
+    </div>
+
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">ملخص الطلب</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="receipt">
+                <div id="cart-items-list"></div>
+                <div class="receipt-line">
+                    <span id="lbl-subtotal">المجموع الفرعي:</span>
+                    <span id="receipt-subtotal">0.00 JOD</span>
+                </div>
+                <div class="receipt-line">
+                    <span id="lbl-service">رسوم التوصيل والخدمة:</span>
+                    <span>0.75 JOD</span>
+                </div>
+                <div class="receipt-line receipt-total">
+                    <span id="lbl-total">المجموع الإجمالي:</span>
+                    <span id="receipt-total">0.00 JOD</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="lbl-name">الاسم الكامل</label>
+                <input type="text" id="cust-name" placeholder="">
+            </div>
+            <div class="form-group">
+                <label id="lbl-phone">رقم الهاتف</label>
+                <input type="tel" id="cust-phone" placeholder="07XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label id="lbl-address">عنوان التوصيل</label>
+                <input type="text" id="cust-address" placeholder="">
+            </div>
+            <div class="form-group">
+                <label id="lbl-payment">طريقة الدفع</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="payment" value="Cash" checked> <span id="lbl-cash">كاش (عند الاستلام)</span></label>
+                    <label><input type="radio" name="payment" value="CliQ"> <span id="lbl-cliq">كليك (CliQ)</span></label>
+                </div>
+            </div>
+
+            <button class="btn-whatsapp" id="btn-whatsapp-text" onclick="submitOrder()">
+                تأكيد وإرسال عبر واتساب
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATIONS DICTIONARY ---
+        const translations = {
+            en: {
+                title: "City Hut Supermarket 🛒",
+                langBtn: "عربي",
+                searchPlaceholder: "What are you looking for today?",
+                specialDeals: "Special Deals",
+                noResults: "No products found 🛒",
+                noResultsDesc: "Try searching for something else.",
+                addToCart: "+ Add to Cart",
+                added: "✓ Added",
+                itemsInCart: "items in cart",
+                checkoutBtn: "Checkout",
+                orderSummary: "Order Summary",
+                subtotal: "Subtotal:",
+                serviceFee: "Delivery & Service Fee:",
+                grandTotal: "Grand Total:",
+                fullName: "Full Name",
+                phone: "Phone Number",
+                address: "Delivery Address (Bldg, Apt)",
+                paymentMethod: "Payment Method",
+                cash: "Cash on Delivery",
+                cliq: "CliQ",
+                confirmSend: "Confirm & Send via WhatsApp",
+                emptyCartAlert: "Your cart is empty! Add some items first.",
+                formAlert: "Please fill in your Full Name, Phone Number, and Address to continue.",
+                saleBadge: "SALE"
+            },
+            ar: {
+                title: "سوبر ماركت كوخ المدينة 🛒",
+                langBtn: "English",
+                searchPlaceholder: "عن ماذا تبحث اليوم؟",
+                specialDeals: "عروض خاصة",
+                noResults: "لم يتم العثور على منتجات 🛒",
+                noResultsDesc: "حاول البحث عن شيء آخر.",
+                addToCart: "+ أضف للسلة",
+                added: "✓ تمت الإضافة",
+                itemsInCart: "عناصر في السلة",
+                checkoutBtn: "الدفع",
+                orderSummary: "ملخص الطلب",
+                subtotal: "المجموع الفرعي:",
+                serviceFee: "رسوم التوصيل والخدمة:",
+                grandTotal: "المجموع الإجمالي:",
+                fullName: "الاسم الكامل",
+                phone: "رقم الهاتف",
+                address: "عنوان التوصيل (رقم العمارة والشقة)",
+                paymentMethod: "طريقة الدفع",
+                cash: "كاش (عند الاستلام)",
+                cliq: "كليك (CliQ)",
+                confirmSend: "تأكيد وإرسال عبر واتساب",
+                emptyCartAlert: "سلتك فارغة! أضف بعض المنتجات أولاً.",
+                formAlert: "يرجى تعبئة الاسم الكامل، رقم الهاتف، والعنوان للمتابعة.",
+                saleBadge: "خصم"
+            }
+        };
+
+        // --- BILINGUAL PRODUCT DATA ---
+        const products = [
+            // DEALS
+            { id: 101, name: {en: "Almarai Fresh Milk (2L)", ar: "حليب المراعي طازج (2 لتر)"}, price: 1.95, oldPrice: 2.25, category: "Dairy", icon: "🥛", isDeal: true },
+            { id: 102, name: {en: "Abu Kass Rice (5kg)", ar: "أرز أبو كاس (5 كغم)"}, price: 5.50, oldPrice: 6.50, category: "Essentials", icon: "🍚", isDeal: true },
+            { id: 103, name: {en: "Fresh Whole Chicken (1000g)", ar: "دجاج كامل طازج (1000 غم)"}, price: 2.20, oldPrice: 2.75, category: "Meat", icon: "🍗", isDeal: true },
+            { id: 104, name: {en: "Pepsi Cola (2.25L)", ar: "بيبسي كولا (2.25 لتر)"}, price: 0.99, oldPrice: 1.15, category: "Snacks", icon: "🥤", isDeal: true },
+            { id: 105, name: {en: "Fine Fluffy Tissues (10 packs)", ar: "مناديل فاين فلافي (10 عبوات)"}, price: 4.50, oldPrice: 5.50, category: "Essentials", icon: "🧻", isDeal: true },
+            
+            // DAIRY
+            { id: 2, name: {en: "Local Eggs (30 pcs)", ar: "بيض بلدي (30 حبة)"}, price: 3.50, category: "Dairy", icon: "🥚" },
+            { id: 201, name: {en: "Nada Fresh Yogurt (1kg)", ar: "لبن ندى طازج (1 كغم)"}, price: 1.30, category: "Dairy", icon: "🥣" },
+            { id: 202, name: {en: "Puck Cream Cheese (500g)", ar: "جبنة بوك كاسات (500 غم)"}, price: 3.25, category: "Dairy", icon: "🧀" },
+            { id: 203, name: {en: "Lurpak Butter (200g)", ar: "زبدة لورباك (200 غم)"}, price: 2.10, category: "Dairy", icon: "🧈" },
+            
+            // ESSENTIALS
+            { id: 3, name: {en: "Aquafina Water (6x 1.5L)", ar: "مياه أكوافينا (6×1.5 لتر)"}, price: 1.80, category: "Essentials", icon: "💧" },
+            { id: 4, name: {en: "Fresh Pita Bread (1 Bag)", ar: "خبز كماج طازج (كيس)"}, price: 0.25, category: "Essentials", icon: "🫓" },
+            { id: 301, name: {en: "Al Osra Fine Sugar (5kg)", ar: "سكر الأسرة ناعم (5 كغم)"}, price: 3.20, category: "Essentials", icon: "🧊" },
+            { id: 302, name: {en: "Afia Sunflower Oil (1.5L)", ar: "زيت دوار الشمس عافية (1.5 لتر)"}, price: 2.90, category: "Essentials", icon: "🫙" },
+            { id: 303, name: {en: "Lipton Yellow Label Tea (100 bags)", ar: "شاي ليبتون (100 ميدالية)"}, price: 3.75, category: "Essentials", icon: "☕" },
+            
+            // MEAT
+            { id: 8, name: {en: "Fresh Chicken Breast (1kg)", ar: "صدر دجاج طازج (1 كغم)"}, price: 4.50, category: "Meat", icon: "🥩" },
+            { id: 9, name: {en: "Local Minced Beef (1kg)", ar: "لحم عجل مفروم بلدي (1 كغم)"}, price: 6.00, category: "Meat", icon: "🥩" },
+            { id: 401, name: {en: "Fresh Lamb Chops (1kg)", ar: "ريش غنم طازج (1 كغم)"}, price: 9.50, category: "Meat", icon: "🍖" },
+            { id: 402, name: {en: "Beef Hotdogs (400g)", ar: "هوت دوج بقري (400 غم)"}, price: 2.10, category: "Meat", icon: "🌭" },
+
+            // FRUITS
+            { id: 10, name: {en: "Bananas (1kg)", ar: "موز (1 كغم)"}, price: 1.20, category: "Fruits", icon: "🍌" },
+            { id: 11, name: {en: "Red Apples (1kg)", ar: "تفاح أحمر (1 كغم)"}, price: 1.50, category: "Fruits", icon: "🍎" },
+            { id: 501, name: {en: "Fresh Oranges (1kg)", ar: "برتقال طازج (1 كغم)"}, price: 0.90, category: "Fruits", icon: "🍊" },
+            { id: 502, name: {en: "Seedless Grapes (1kg)", ar: "عنب بدون بذر (1 كغم)"}, price: 2.50, category: "Fruits", icon: "🍇" },
+            { id: 503, name: {en: "Watermelon (per kg)", ar: "بطيخ (بالكغم)"}, price: 0.50, category: "Fruits", icon: "🍉" },
+
+            // VEGETABLES
+            { id: 12, name: {en: "Tomatoes (1kg)", ar: "بندورة (1 كغم)"}, price: 0.80, category: "Vegetables", icon: "🍅" },
+            { id: 13, name: {en: "Cucumbers (1kg)", ar: "خيار (1 كغم)"}, price: 0.70, category: "Vegetables", icon: "🥒" },
+            { id: 601, name: {en: "Potatoes (1kg)", ar: "بطاطا (1 كغم)"}, price: 0.60, category: "Vegetables", icon: "🥔" },
+            { id: 602, name: {en: "Red Onions (1kg)", ar: "بصل أحمر (1 كغم)"}, price: 0.65, category: "Vegetables", icon: "🧅" },
+            { id: 603, name: {en: "Fresh Carrots (1kg)", ar: "جزر طازج (1 كغم)"}, price: 0.75, category: "Vegetables", icon: "🥕" },
+
+            // SNACKS
+            { id: 6, name: {en: "Lay's Chips (Family Size)", ar: "شيبس ليز (حجم عائلي)"}, price: 1.25, category: "Snacks", icon: "🥔" },
+            { id: 701, name: {en: "Doritos Nacho Cheese", ar: "دوريتوس جبنة الناتشو"}, price: 1.25, category: "Snacks", icon: "🧀" },
+            { id: 702, name: {en: "Galaxy Milk Chocolate", ar: "شوكولاتة جالاكسي بالحليب"}, price: 0.85, category: "Snacks", icon: "🍫" },
+            { id: 703, name: {en: "Oreo Biscuits (Original)", ar: "بسكويت أوريو (الأصلي)"}, price: 1.10, category: "Snacks", icon: "🍪" },
+            { id: 704, name: {en: "Mixed Nuts (300g)", ar: "مكسرات مشكلة (300 غم)"}, price: 4.50, category: "Snacks", icon: "🥜" }
+        ];
+
+        const categories = [
+            { id: "All", name: {en: "All Items", ar: "الكل"}, icon: "🏪" },
+            { id: "Dairy", name: {en: "Dairy", ar: "ألبان وأجبان"}, icon: "🥛" },
+            { id: "Fruits", name: {en: "Fruits", ar: "فواكه"}, icon: "🍎" },
+            { id: "Vegetables", name: {en: "Veg", ar: "خضار"}, icon: "🥕" },
+            { id: "Meat", name: {en: "Meat", ar: "لحوم"}, icon: "🥩" },
+            { id: "Essentials", name: {en: "Pantry", ar: "أساسيات"}, icon: "🍚" },
+            { id: "Snacks", name: {en: "Snacks", ar: "تسالي"}, icon: "🍪" }
+        ];
+
+        let cart = {}; // Store as { id: quantity }
+        const SERVICE_FEE = 0.75;
+        const STORE_WHATSAPP = "962700000000"; 
+        
+        // State
+        let currentLang = 'ar';
+        let currentCategory = "All";
+
+        function t(key) {
+            return translations[currentLang][key];
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.body.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            updateStaticUI();
+            renderCategories();
+            renderContent();
+            updateCartUI(); // Update text in cart instantly
+        }
+
+        function updateStaticUI() {
+            document.getElementById('brand-title').innerText = t('title');
+            document.querySelector('.lang-btn').innerText = t('langBtn');
+            document.getElementById('search-input').placeholder = t('searchPlaceholder');
+            
+            document.getElementById('btn-checkout-text').innerText = t('checkoutBtn');
+            document.getElementById('modal-title').innerText = t('orderSummary');
+            document.getElementById('lbl-subtotal').innerText = t('subtotal');
+            document.getElementById('lbl-service').innerText = t('serviceFee');
+            document.getElementById('lbl-total').innerText = t('grandTotal');
+            
+            document.getElementById('lbl-name').innerText = t('fullName');
+            document.getElementById('lbl-phone').innerText = t('phone');
+            document.getElementById('lbl-address').innerText = t('address');
+            document.getElementById('lbl-payment').innerText = t('paymentMethod');
+            document.getElementById('lbl-cash').innerText = t('cash');
+            document.getElementById('lbl-cliq').innerText = t('cliq');
+            
+            document.getElementById('btn-whatsapp-text').innerText = t('confirmSend');
+        }
+
+        function initApp() {
+            updateStaticUI();
+            renderCategories();
+            renderContent();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById("category-container");
+            let html = "";
+            categories.forEach(cat => {
+                const activeClass = cat.id === currentCategory ? "active" : "";
+                html += `
+                    <div class="cat-item ${activeClass}" onclick="setCategory('${cat.id}')">
+                        <div class="cat-icon">${cat.icon}</div>
+                        <div class="cat-name">${cat.name[currentLang]}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            if(container.scrollWidth <= container.clientWidth) {
+                container.style.justifyContent = "center";
+            } else {
+                container.style.justifyContent = "flex-start";
+            }
+        }
+
+        function setCategory(categoryId) {
+            currentCategory = categoryId;
+            document.getElementById("search-input").value = ""; 
+            renderCategories(); 
+            renderContent(); 
+        }
+
+        function filterProducts() {
+            currentCategory = "All"; 
+            renderCategories();
+            renderContent();
+        }
+
+        function generateProductHTML(p) {
+            const badgeHTML = p.isDeal ? `<div class="badge">${t('saleBadge')}</div>` : '';
+            const priceHTML = p.oldPrice 
+                ? `<span class="current-price">${p.price.toFixed(2)} JOD</span><span class="old-price">${p.oldPrice.toFixed(2)} JOD</span>`
+                : `<span class="current-price">${p.price.toFixed(2)} JOD</span>`;
+
+            return `
+                <div class="product-card">
+                    ${badgeHTML}
+                    <div class="product-icon-large">${p.icon}</div>
+                    <div class="product-info">
+                        <div class="product-title">${p.name[currentLang]}</div>
+                        <div class="price-row">${priceHTML}</div>
+                        <button class="btn-add" onclick="addToCart(${p.id}, event)">${t('addToCart')}</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContent() {
+            const container = document.getElementById("main-content");
+            const searchQuery = document.getElementById("search-input").value.toLowerCase();
+            container.innerHTML = ""; 
+
+            let filteredProducts = products.filter(p => {
+                const matchesSearch = p.name[currentLang].toLowerCase().includes(searchQuery);
+                const matchesCategory = currentCategory === "All" || p.category === currentCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filteredProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <h3>${t('noResults')}</h3>
+                        <p>${t('noResultsDesc')}</p>
+                    </div>`;
+                return;
+            }
+
+            // Render Deals
+            if (currentCategory === "All" && searchQuery === "") {
+                const deals = products.filter(p => p.isDeal);
+                if (deals.length > 0) {
+                    let dealsHTML = `<div class="section-title"><span>🔥</span> ${t('specialDeals')}</div><div class="deals-scroll">`;
+                    deals.forEach(p => { dealsHTML += generateProductHTML(p); });
+                    dealsHTML += `</div>`;
+                    container.innerHTML += dealsHTML;
+                }
+            }
+
+            // Render Grids
+            const catsToRender = [...new Set(filteredProducts.map(p => p.category))];
+            catsToRender.forEach(categoryId => {
+                const catProducts = filteredProducts.filter(p => p.category === categoryId && !(currentCategory === "All" && p.isDeal && searchQuery === ""));
+                
+                if (catProducts.length > 0) {
+                    const catObj = categories.find(c => c.id === categoryId);
+                    let html = `<div class="section-title"><span>${catObj.icon}</span> ${catObj.name[currentLang]}</div><div class="product-grid">`;
+                    catProducts.forEach(p => { html += generateProductHTML(p); });
+                    html += `</div>`;
+                    container.innerHTML += html;
+                }
+            });
+        }
+
+        function addToCart(id, event) {
+            if (cart[id]) {
+                cart[id] += 1;
+            } else {
+                cart[id] = 1;
+            }
+            updateCartUI();
+            
+            // Button Animation
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = t('added');
+            btn.style.backgroundColor = "var(--primary)";
+            btn.style.color = "var(--white)";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "var(--white)";
+                btn.style.color = "var(--primary)";
+            }, 800);
+        }
+
+        function updateCartUI() {
+            let subtotal = 0;
+            let itemCount = 0;
+            
+            for (let id in cart) {
+                const product = products.find(p => p.id == id);
+                subtotal += product.price * cart[id];
+                itemCount += cart[id];
+            }
+            const total = subtotal > 0 ? subtotal + SERVICE_FEE : 0;
+            
+            document.getElementById("cart-total-display").innerText = `${total.toFixed(2)} JOD`;
+            document.getElementById("cart-count-display").innerText = `${itemCount} ${t('itemsInCart')}`;
+            
+            // If modal is open, re-render it so translation updates live
+            if(document.getElementById("checkout-modal").style.display === "flex") {
+                renderModalReceipt();
+            }
+        }
+
+        function renderModalReceipt() {
+            let subtotal = 0;
+            let listHtml = "";
+
+            for (let id in cart) {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                const itemTotal = product.price * qty;
+                subtotal += itemTotal;
+                listHtml += `
+                    <div class="receipt-line">
+                        <span><span style="color:var(--primary); font-weight:bold;">${qty}x</span> ${product.name[currentLang]}</span>
+                        <span>${itemTotal.toFixed(2)} JOD</span>
+                    </div>
+                `;
+            }
+
+            const total = subtotal + SERVICE_FEE;
+            document.getElementById("cart-items-list").innerHTML = listHtml;
+            document.getElementById("receipt-subtotal").innerText = `${subtotal.toFixed(2)} JOD`;
+            document.getElementById("receipt-total").innerText = `${total.toFixed(2)} JOD`;
+        }
+
+        function openModal() {
+            if (Object.keys(cart).length === 0) {
+                alert(t('emptyCartAlert'));
+                return;
+            }
+            renderModalReceipt();
+            document.getElementById("checkout-modal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("checkout-modal").style.display = "none";
+        }
+
+        function submitOrder() {
+            const name = document.getElementById("cust-name").value;
+            const phone = document.getElementById("cust-phone").value;
+            const address = document.getElementById("cust-address").value;
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+
+            if (!name || !phone || !address) {
+                alert(t('formAlert'));
+                return;
+            }
+
+            let subtotal = 0;
+            let orderItems = "";
+
+            // Always send order to WhatsApp in the currently selected language
+            for (let id in cart) {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                subtotal += product.price * qty;
+                orderItems += `• ${qty}x ${product.name[currentLang]} (${(product.price * qty).toFixed(2)} JOD)\n`;
+            }
+
+            const total = subtotal + SERVICE_FEE;
+            const isAr = currentLang === 'ar';
+
+            let text = isAr ? `*🚨 طلب سوبر ماركت جديد* 🛒\n\n` : `*🚨 NEW SUPERMARKET ORDER* 🛒\n\n`;
+            text += isAr ? `*🧾 تفاصيل العميل:*\n` : `*🧾 CUSTOMER DETAILS:*\n`;
+            text += (isAr ? `👤 الاسم: ` : `👤 Name: `) + `${name}\n`;
+            text += (isAr ? `📞 الهاتف: ` : `📞 Phone: `) + `${phone}\n`;
+            text += (isAr ? `📍 العنوان: ` : `📍 Address: `) + `${address}\n`;
+            text += (isAr ? `💳 الدفع: ` : `💳 Payment: `) + `${payment === 'Cash' ? t('cash') : t('cliq')}\n\n`;
+            
+            text += isAr ? `*🛍️ محتويات الطلب:*\n${orderItems}\n` : `*🛍️ ORDER ITEMS:*\n${orderItems}\n`;
+            text += (isAr ? `*المجموع الفرعي:* ` : `*Subtotal:* `) + `${subtotal.toFixed(2)} JOD\n`;
+            text += (isAr ? `*رسوم الخدمة:* ` : `*Service Fee:* `) + `${SERVICE_FEE.toFixed(2)} JOD\n`;
+            text += (isAr ? `*💰 المجموع الإجمالي: ` : `*💰 GRAND TOTAL: `) + `${total.toFixed(2)} JOD*`;
+
+            const encodedText = encodeURIComponent(text);
+            const whatsappUrl = `https://wa.me/${STORE_WHATSAPP}?text=${encodedText}`;
+
+            window.open(whatsappUrl, '_blank');
+            
+            cart = {};
+            updateCartUI();
+            closeModal();
+            document.getElementById("cust-name").value = "";
+            document.getElementById("cust-phone").value = "";
+            document.getElementById("cust-address").value = "";
+        }
+
+        // Run setup
+        initApp();
+
+    </script>
+</body>
+</html>
